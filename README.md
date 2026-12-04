@@ -19,7 +19,7 @@ Casper is designed so dictation feels instant, from the moment you press the sho
 
 - **Models stay loaded.** The speech and language models load when Casper starts and stay in memory, so no dictation waits for them. Switching models loads the new one in the background. You can also keep the microphone on between dictations for anywhere from no time at all to as long as Casper is running.
 - **Neural Engine and GPU working together.** With a Parakeet speech model, the Neural Engine transcribes your latest dictation while the GPU cleans up the one before it.
-- **Speculative decoding.** A cleaned-up transcript mostly repeats the transcript, so Casper guesses the next words from what you said and has the model check several of them in a single pass. This technique, called prompt lookup decoding, writes the same text as decoding one word at a time, just faster, except that when the model rates two words almost equally, the small rounding differences of checking several at once can pick the other one. It's used with the Qwen3 cleanup models; Qwen3.5, Qwen3.8 and Gemma 4 are built in a way that doesn't support it.
+- **Speculative decoding.** A cleaned-up transcript mostly repeats the transcript, so Casper guesses the next words from what you said and has the model check several of them in a single pass. This technique, called prompt lookup decoding, writes the same text as decoding one word at a time, just faster, except that when the model rates two words almost equally, the small rounding differences of checking several at once can pick the other one. It's used with the Qwen3 and Gemma 4 cleanup models; Qwen3.5 and Qwen3.8 are built in a way that doesn't support it.
 - **The cleanup instructions are read once.** The model processes the prompts of the default persona and of every persona pinned to a running app when it loads, and again in the background when you change a persona or a pin or open a pinned app, then reuses that work for every dictation, so it only has to read your words. A persona's processed prompt takes from tens of megabytes to over a gigabyte for a long one, so Casper drops it once no running app uses it.
 - **No extended thinking.** Models that can think before they answer, such as Qwen3.5 and Gemma 4, have it turned off, since cleanup doesn't need it and it would slow every dictation down.
 
@@ -50,7 +50,7 @@ Casper is designed so dictation feels instant, from the moment you press the sho
 | Qwen3.8 | 27B | 201 languages and dialects |
 | Gemma 4 (experimental) | E4B | Over 35 languages, trained on over 140 |
 
-All cleanup models are 4-bit MLX conversions. Downloads range from about 350 MB to 16 GB, so you can match the model to your Mac's memory. Gemma 4 is experimental: Casper's cleanup prompts were written for Qwen3, it can't use prompt lookup decoding yet, and it needs more memory than Qwen3 4B 2507.
+All cleanup models are 4-bit MLX conversions. Downloads range from about 350 MB to 16 GB, so you can match the model to your Mac's memory. Gemma 4 is experimental: Casper's cleanup prompts were written for Qwen3, and it needs more memory than Qwen3 4B 2507.
 
 ## Requirements
 

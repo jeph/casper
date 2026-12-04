@@ -83,12 +83,11 @@ actor TranscriptRefiner {
     let transcriptTokens = context.tokenizer.encode(text: transcript, addSpecialTokens: false)
     let maxTokens = max(64, 2 * transcriptTokens.count)
     let input = LMInput(tokens: MLXArray(Array(unread)))
-    let cache = continuesPrompt ? prompt.cache.map { $0.copy() } : context.model.newCache(parameters: nil)
+    let cache = continuesPrompt ? prompt.cache.map { $0.copy() } : Self.newCache(for: context.model)
     let stream: AsyncStream<Generation>
     let generationTask: Task<Void, Never>
     // Guessing ahead needs a cache that can drop wrong guesses, which caches of models that mix in other layers than
-    // attention, like Qwen3.5's, can't, nor can Gemma 4's once a prompt outgrows the recent tokens some of its layers
-    // keep, so those models write one token per pass, as all do with guessing turned off.
+    // attention, like Qwen3.5's, can't, so those models write one token per pass, as all do with guessing turned off.
     if PromptLookupTokenIterator.isEnabled, canTrimPromptCache(cache) {
       let iterator = try PromptLookupTokenIterator(
         input: input,
@@ -168,12 +167,25 @@ actor TranscriptRefiner {
     // special token, so the cached start ends at the last special token before the transcript.
     let end = first[..<shared].lastIndex { isSpecial($0, tokenizer: tokenizer) }.map { $0 + 1 } ?? 0
     let tokens = Array(first[..<end])
-    let cache = context.model.newCache(parameters: nil)
+    let cache = newCache(for: context.model)
     if !tokens.isEmpty {
       _ = context.model(LMInput.Text(tokens: MLXArray(tokens).expandedDimensions(axis: 0)), cache: cache, state: nil)
       eval(cache)
     }
     return CachedPrompt(tokens: tokens, cache: cache)
+  }
+
+  /// A new cache for the model, in which each attention layer that only looks at its latest tokens, like most of Gemma
+  /// 4's, gets a cache that can take back wrong guesses.
+  private static func newCache(for model: any MLXLMCommon.LanguageModel) -> [KVCache] {
+    model.newCache(parameters: nil).map(trimmable)
+  }
+
+  /// A `SlidingWindowKVCache` over the same window for a `RotatingKVCache` that never keeps its first tokens, as Gemma
+  /// 4's don't, and otherwise `cache` itself. A `RotatingKVCache`'s first meta state is how many first tokens it keeps.
+  private static func trimmable(_ cache: KVCache) -> KVCache {
+    guard cache is RotatingKVCache, cache.metaState.first == "0", let window = cache.maxSize else { return cache }
+    return SlidingWindowKVCache(window: window)
   }
 
   private static func promptTokens(
