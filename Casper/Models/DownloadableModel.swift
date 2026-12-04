@@ -48,6 +48,8 @@ protocol DownloadableModel: Identifiable, Sendable where ID == String {
   var companions: [ModelRepository] { get }
   /// Whether the model's page recommends it, for its balance of speed and quality.
   var isRecommended: Bool { get }
+  /// Whether the model is offered to try out, without Casper's cleanup being tuned for it, which its page labels.
+  var isExperimental: Bool { get }
 
   /// Every model of this kind Casper offers.
   static var all: [Self] { get }
@@ -58,6 +60,8 @@ protocol DownloadableModel: Identifiable, Sendable where ID == String {
 }
 
 extension DownloadableModel {
+  var isExperimental: Bool { false }
+
   /// The model of this kind dictation uses, or `nil` if none is chosen.
   static var active: Self? {
     UserDefaults.standard.string(forKey: activeStorageKey).flatMap { id in all.first { $0.id == id } }

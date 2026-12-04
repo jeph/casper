@@ -13,9 +13,7 @@ struct ModelRow<Model: DownloadableModel>: View {
     } label: {
       HStack {
         Text(model.title)
-        if model.isRecommended {
-          RecommendedBadge()
-        }
+        ModelBadges(model: model)
       }
       Text(model.summary)
       model.memoryImpact
@@ -103,18 +101,49 @@ struct ModelRow<Model: DownloadableModel>: View {
   }
 }
 
-/// Marks a model Casper suggests for this Mac.
-struct RecommendedBadge: View {
+/// The badges after a model's title: Recommended for the models Casper suggests, and Experimental for ones Casper
+/// offers to try but hasn't tuned its cleanup for.
+struct ModelBadges<Model: DownloadableModel>: View {
+  let model: Model
+
   var body: some View {
-    Text(
-      "Recommended",
-      comment: "Badge marking the models Casper suggests, on the Voice Models and Language Models pages and in setup."
-    )
-    .font(.caption)
-    .foregroundStyle(.tint)
-    .padding(.horizontal, 6)
-    .padding(.vertical, 1)
-    .background(.tint.opacity(0.15), in: .capsule)
+    if model.isRecommended {
+      Badge(
+        text: Text(
+          "Recommended",
+          comment: """
+            Badge marking the models Casper suggests, on the Voice Models and Language Models pages and in setup.
+            """
+        ),
+        style: .tint
+      )
+    }
+    if model.isExperimental {
+      Badge(
+        text: Text(
+          "Experimental",
+          comment: """
+            Badge marking models Casper offers to try but hasn't tuned its cleanup for, on the Language Models page \
+            and in setup.
+            """
+        ),
+        style: .orange
+      )
+    }
+  }
+}
+
+private struct Badge<Style: ShapeStyle>: View {
+  let text: Text
+  let style: Style
+
+  var body: some View {
+    text
+      .font(.caption)
+      .foregroundStyle(style)
+      .padding(.horizontal, 6)
+      .padding(.vertical, 1)
+      .background(style.opacity(0.15), in: .capsule)
   }
 }
 

@@ -36,9 +36,7 @@ struct OnboardingModelPicker<Model: DownloadableModel>: View {
         Label {
           HStack {
             Text(model.title)
-            if model.isRecommended {
-              RecommendedBadge()
-            }
+            ModelBadges(model: model)
           }
           Text(model.summary)
           model.memoryImpact

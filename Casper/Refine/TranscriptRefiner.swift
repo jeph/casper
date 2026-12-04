@@ -87,7 +87,8 @@ actor TranscriptRefiner {
     let stream: AsyncStream<Generation>
     let generationTask: Task<Void, Never>
     // Guessing ahead needs a cache that can drop wrong guesses, which caches of models that mix in other layers than
-    // attention, like Qwen3.5's, can't, so those models write one token per pass, as all do with guessing turned off.
+    // attention, like Qwen3.5's, can't, nor can Gemma 4's once a prompt outgrows the recent tokens some of its layers
+    // keep, so those models write one token per pass, as all do with guessing turned off.
     if PromptLookupTokenIterator.isEnabled, canTrimPromptCache(cache) {
       let iterator = try PromptLookupTokenIterator(
         input: input,

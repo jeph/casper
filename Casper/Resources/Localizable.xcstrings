@@ -87,6 +87,9 @@
     "Better at instructions than Qwen3 4B 2507, but slightly slower." : {
       "comment" : "Description of the Qwen3.5 4B language model on the Language Models page."
     },
+    "Better at instructions than Qwen3 4B 2507, but slower and needs more memory." : {
+      "comment" : "Description of the Gemma 4 E4B language model on the Language Models page. Qwen3 4B 2507 is another language model."
+    },
     "Better at instructions than Qwen3.5 4B, but slower." : {
       "comment" : "Description of the Qwen3.5 9B language model on the Language Models page."
     },
@@ -243,6 +246,9 @@
     },
     "Edit Persona" : {
       "comment" : "Title of the persona editor when it edits an existing persona."
+    },
+    "Experimental" : {
+      "comment" : "Badge marking models Casper offers to try but hasn't tuned its cleanup for, on the Language Models page and in setup."
     },
     "Faster than 4B 2507, but follows instructions less reliably." : {
       "comment" : "Description of the Qwen3 1.7B language model on the Language Models page. 4B 2507 is the Qwen3 4B 2507 model."

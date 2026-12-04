@@ -8,6 +8,7 @@ struct LanguageModel: LoadableModel {
     case qwen3
     case qwen35
     case qwen38
+    case gemma4
 
     var id: Self { self }
 
@@ -17,6 +18,7 @@ struct LanguageModel: LoadableModel {
       case .qwen3: "Qwen3"
       case .qwen35: "Qwen3.5"
       case .qwen38: "Qwen3.8"
+      case .gemma4: "Gemma 4"
       }
     }
 
@@ -45,6 +47,9 @@ struct LanguageModel: LoadableModel {
 
   var isRecommended: Bool { id == Self.recommendedID }
 
+  /// Gemma 4, whose cleanup Casper's prompts were written and tested for less than Qwen3's.
+  var isExperimental: Bool { family == .gemma4 }
+
   /// The Hugging Face repository, from the MLX community's conversions of the models.
   var repository: String { "mlx-community/\(id)" }
 
@@ -61,11 +66,14 @@ struct LanguageModel: LoadableModel {
 extension LanguageModel {
   // `memoryUsage` is what a model's process footprint grew by once it read the Formal persona's prompt and refined a
   // 26-second dictation twice. About 1 GB of it, and up to 3 GB for the largest model, is buffers from refining,
-  // which MLX keeps in its cache.
+  // which MLX keeps in its cache. Gemma 4's was measured the same way in a test program, minus the 438 MB by which
+  // Qwen3 4B 2507 grew more there than in Casper.
   //
   // `summary` compares instruction following by the IFEval and IFBench scores on Qwen's model cards and in the Qwen3
   // technical report, in non-thinking mode where Qwen publishes it. Qwen3.5 4B and 9B only have thinking-mode scores.
-  // Speeds are how long each model took to refine the same 26-second dictation in Casper.
+  // Gemma 4 E4B's published scores disagree with each other, so its summary compares how it and Qwen3 4B 2507 refined
+  // the same 16 dictations in Casper. Speeds are how long each model took to refine the same 26-second dictation in
+  // Casper.
   static let all = [
     LanguageModel(
       id: "Qwen3-0.6B-4bit",
@@ -196,6 +204,21 @@ extension LanguageModel {
       downloadSize: 16_081_488_731,
       memoryUsage: 18_517_852_160,
       revision: "10c35caafbb80f7dc6a7a432cdd11af10a6d4818"
+    ),
+    LanguageModel(
+      id: "gemma-4-e4b-it-4bit",
+      family: .gemma4,
+      summary: LocalizedStringResource(
+        "Better at instructions than Qwen3 4B 2507, but slower and needs more memory.",
+        comment: """
+          Description of the Gemma 4 E4B language model on the Language Models page. Qwen3 4B 2507 is another \
+          language model.
+          """
+      ),
+      parameters: "E4B",
+      downloadSize: 5_179_239_349,
+      memoryUsage: 5_399_020_888,
+      revision: "475b9088d29754a3379866cf5aeb6b41acd313c2"
     ),
   ]
 }
