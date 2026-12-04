@@ -47,6 +47,8 @@ struct OnboardingView: View {
       footer
     }
     .frame(width: 640, height: 680)
+    // The window stays open in the background once setup closes it, so its animations stop while it doesn't show.
+    .tracksWindowVisibility()
   }
 
   @ViewBuilder
@@ -311,10 +313,11 @@ private struct OnboardingPage<Content: View>: View {
 /// The first step of setup: the ghost, voicing its bars as if it were speaking, and what Casper does.
 private struct WelcomePage: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.isWindowVisible) private var isWindowVisible
 
   var body: some View {
     VStack(spacing: 14) {
-      TimelineView(.animation(paused: reduceMotion)) { timeline in
+      TimelineView(.animation(paused: reduceMotion || !isWindowVisible)) { timeline in
         GhostLogo(barLevels: reduceMotion ? nil : barLevels(at: timeline.date))
           .frame(height: 110)
       }

@@ -21,6 +21,7 @@ struct RefineDemo: View {
 
   @State private var stage = Stage.spoken
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.isWindowVisible) private var isWindowVisible
 
   private static let spokenText = String(
     localized: "So um I think we should uh push the meeting to like Thursday",
@@ -65,7 +66,7 @@ struct RefineDemo: View {
         comment: "Accessibility label of setup's animation of a spoken sentence turning into the sentence Casper types."
       )
     )
-    .task { await loop() }
+    .task(id: isWindowVisible) { await loop() }
   }
 
   private func sentence(_ words: [Word]) -> some View {
@@ -83,6 +84,8 @@ struct RefineDemo: View {
   }
 
   private func loop() async {
+    stage = .spoken
+    guard isWindowVisible else { return }
     while true {
       guard await pause(2.2) else { return }
       withAnimation(.easeInOut(duration: 0.3)) { stage = .marked }

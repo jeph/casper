@@ -18,6 +18,13 @@ struct DictationDemo: View {
   @AppStorage(Hotkey.dictationStorageKey) private var hotkey = Hotkey.dictationDefault
   @AppStorage(DictationMode.storageKey) private var dictationMode = DictationMode.defaultValue
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.isWindowVisible) private var isWindowVisible
+
+  /// What restarts the demo from the beginning when it changes.
+  private struct LoopID: Equatable {
+    let dictationMode: DictationMode
+    let isWindowVisible: Bool
+  }
 
   /// The voice bubble's size the demo shows it at.
   private static let metrics = VoiceBubbleMetrics(size: 2)
@@ -47,7 +54,7 @@ struct DictationDemo: View {
         comment: "Accessibility label of setup's animation of how to dictate."
       )
     )
-    .task(id: dictationMode) { await loop() }
+    .task(id: LoopID(dictationMode: dictationMode, isWindowVisible: isWindowVisible)) { await loop() }
   }
 
   /// A window with a text field, and the voice bubble near the bottom of the screen.
@@ -71,7 +78,7 @@ struct DictationDemo: View {
           .lineLimit(1)
           .transition(.opacity)
       }
-      Caret(blinks: !reduceMotion)
+      Caret(blinks: !reduceMotion && isWindowVisible)
     }
     .padding(.horizontal, 8)
     .frame(maxWidth: .infinity, minHeight: 28, alignment: .leading)
@@ -83,7 +90,7 @@ struct DictationDemo: View {
     let metrics = Self.metrics
     let isDictating = stage == .recording || stage == .transcribing
     return HStack(spacing: 0) {
-      TimelineView(.animation(paused: !isDictating || reduceMotion)) { timeline in
+      TimelineView(.animation(paused: !isDictating || reduceMotion || !isWindowVisible)) { timeline in
         GhostLogo(
           barLevels: ghostBarLevels(at: timeline.date),
           fill: .white,
@@ -93,7 +100,7 @@ struct DictationDemo: View {
       }
       .frame(width: metrics.diameter, height: metrics.diameter)
       if stage == .recording {
-        TimelineView(.animation(paused: reduceMotion)) { timeline in
+        TimelineView(.animation(paused: reduceMotion || !isWindowVisible)) { timeline in
           Canvas { context, _ in
             for bar in waveformBars(at: timeline.date) {
               context.fill(Path(roundedRect: bar, cornerRadius: bar.width / 2), with: .foreground)
@@ -150,6 +157,7 @@ struct DictationDemo: View {
   private func loop() async {
     stage = .idle
     areKeysDown = false
+    guard isWindowVisible else { return }
     while true {
       guard await pause(1.4) else { return }
       setKeys(down: true)
@@ -254,16 +262,22 @@ private struct Keycap: View {
   }
 }
 
-/// A text field's insertion point, blinking unless Reduce Motion is on.
+/// A text field's insertion point, blinking unless Reduce Motion is on or its window doesn't show.
 private struct Caret: View {
   let blinks: Bool
 
   var body: some View {
-    TimelineView(.periodic(from: .now, by: 0.5)) { timeline in
-      let isShown = !blinks || Int(timeline.date.timeIntervalSinceReferenceDate * 2) % 2 == 0
-      Rectangle()
-        .frame(width: 1.5, height: 16)
-        .opacity(isShown ? 1 : 0)
+    if blinks {
+      TimelineView(.periodic(from: .now, by: 0.5)) { timeline in
+        caret.opacity(Int(timeline.date.timeIntervalSinceReferenceDate * 2) % 2 == 0 ? 1 : 0)
+      }
+    } else {
+      caret
     }
+  }
+
+  private var caret: some View {
+    Rectangle()
+      .frame(width: 1.5, height: 16)
   }
 }
