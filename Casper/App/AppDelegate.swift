@@ -28,6 +28,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   }
 
   func applicationDidFinishLaunching(_ notification: Notification) {
+    // Before any model loads and allocates buffers.
+    BufferCache.applyLimit()
     // Before any download starts, since a download's folder looks unfinished until it's done.
     ModelDownloader.removeUnfinishedDownloads()
     SpeechModel.store.installMissingCompanions()

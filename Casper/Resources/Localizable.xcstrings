@@ -96,6 +96,9 @@
     "Blocked by a device policy" : {
       "comment" : "Status in Settings > Permissions when a device management profile or parental controls block microphone access."
     },
+    "Buffer Cache Limit" : {
+      "comment" : "Setting in the Memory section of Settings > Advanced that picks the most GPU memory MLX, Apple's machine learning framework, keeps for reuse after each transcription and refine. A technical term."
+    },
     "Built-in" : {
       "comment" : "Tag beside a persona that comes with Casper, on the Refine page of Settings."
     },
@@ -354,6 +357,9 @@
     },
     "Memory Impact - %@" : {
       "comment" : "Line on the Voice Models and Language Models pages and in setup with how much memory a model takes once loaded, such as 770 MB."
+    },
+    "Memory kept to reuse after each dictation. Higher values use more memory but can make dictation slightly faster." : {
+      "comment" : "Description of the Buffer Cache Limit setting in Settings > Advanced."
     },
     "Microphone" : {
       "comment" : "Row title in Settings > Permissions."

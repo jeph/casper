@@ -9,6 +9,7 @@ struct AdvancedView: View {
   @AppStorage(PromptLookupTokenIterator.mostGuessesStorageKey) private var mostGuesses =
     PromptLookupTokenIterator.defaultMostGuesses
   @AppStorage(BufferCache.releaseStorageKey) private var releasesBufferCache = false
+  @AppStorage(BufferCache.limitStorageKey) private var bufferCacheLimit = BufferCache.defaultLimit
 
   var body: some View {
     Form {
@@ -117,6 +118,37 @@ struct AdvancedView: View {
       }
       .disabled(!refinesTranscripts)
       Section {
+        LabeledContent {
+          HStack {
+            if bufferCacheLimit != BufferCache.defaultLimit {
+              Button("Reset to Default", systemImage: "arrow.counterclockwise") {
+                bufferCacheLimit = BufferCache.defaultLimit
+              }
+              .labelStyle(.iconOnly)
+              .buttonStyle(.borderless)
+              .help(Text("Reset to Default"))
+            }
+            Picker("Buffer Cache Limit", selection: $bufferCacheLimit) {
+              ForEach(BufferCache.limitChoices, id: \.self) { megabytes in
+                Text(Int64(megabytes) * 1_048_576, format: .byteCount(style: .memory)).tag(megabytes)
+              }
+            }
+            .labelsHidden()
+            .fixedSize()
+          }
+        } label: {
+          Label {
+            Text("Buffer Cache Limit")
+            Text(
+              "Memory kept to reuse after each dictation. Higher values use more memory but can make dictation slightly faster."
+            )
+          } icon: {
+            Image(systemName: "gauge.with.dots.needle.33percent")
+          }
+        }
+        .onChange(of: bufferCacheLimit) {
+          BufferCache.applyLimit()
+        }
         Toggle(isOn: $releasesBufferCache) {
           Label {
             Text("Release Buffer Cache")
