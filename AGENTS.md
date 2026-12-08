@@ -47,3 +47,5 @@ Before adding a dependency, check its license. Don't add copyleft code (GPL, LGP
 Every push to `main` runs `.github/workflows/release.yml`, which builds with `make archive`, signs and notarizes the app with the Developer ID certificate, publishes a GitHub release numbered `0.0.<run number>`, and updates the `casper` cask in `jeph/homebrew-tap`. Keep `main` releasable, and keep `make archive` the single definition of a production build so local and CI builds match. The signing, notarization, and tap secrets are repository secrets, passed only to the steps that need them; the build job gets none because package plugins and build scripts run there. Actions must be GitHub-owned and pinned to a full commit SHA, which the repository settings enforce.
 
 Commit `Package.resolved` whenever package versions change; release builds refuse to resolve anything it doesn't pin.
+
+Before pushing to `main` to cut a release, build the production app with `make archive` and run the ephemeral Tart end-to-end test against it (`uv run --directory e2etest pytest`). Only push to `main` if it passes.
