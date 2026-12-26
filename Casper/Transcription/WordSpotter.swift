@@ -58,7 +58,9 @@ struct WordSpotter: Sendable {
     // 30% like the word, or 50% for several words.
     spotterRescueMinSimilarity: 0.30,
     spotterRescueMultiWordMinSimilarity: 0.50,
-    spotterRescueEnabled: true
+    spotterRescueEnabled: true,
+    // A word Parakeet was sure of is only replaced by one spelled much like it, or on the strength of the audio alone.
+    confidentWordBiasGate: true
   )
 
   /// How alike a transcript word and a dictionary word must be spelled before the audio is checked, at least.

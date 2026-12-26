@@ -128,9 +128,10 @@ struct SpeechModel: LoadableModel {
       )
     case .qwen3ASR:
       // speech-swift reads the model size and bit width from the Hugging Face ID. Offline mode only reads the folder.
-      return Qwen3Transcriber(
-        model: try await Qwen3ASRModel.fromPretrained(modelId: repository, cacheDir: directory, offlineMode: true)
-      )
+      let model = try await Qwen3ASRModel.fromPretrained(modelId: repository, cacheDir: directory, offlineMode: true)
+      // Loading lowers MLX's cache limit to speech-swift's own, which would override a higher one set in Settings.
+      BufferCache.applyLimit()
+      return Qwen3Transcriber(model: model)
     }
   }
 

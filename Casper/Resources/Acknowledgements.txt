@@ -2267,6 +2267,19 @@ Copyright 2024 Xiaomi Corp. (authors: Han Zhu)
 Licensed under the Apache License, Version 2.0. The full text of the license is
 reproduced in the metal-cpp section.
 
+--------------------------------------------------------------------------------
+FluidAudio port: Transformers (Cohere ASR word alignment and audio chunking)
+https://github.com/huggingface/transformers
+--------------------------------------------------------------------------------
+
+FluidAudio's Cohere word aligner and its splitting of long audio at pauses are
+Swift ports of Transformers code.
+
+Copyright 2026 Cohere and the HuggingFace Inc. team. All rights reserved.
+
+Licensed under the Apache License, Version 2.0. The full text of the license is
+reproduced in the metal-cpp section.
+
 ================================================================================
 swift-transformers
 https://github.com/huggingface/swift-transformers
