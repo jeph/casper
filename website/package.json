@@ -10,16 +10,16 @@
     "format": "oxfmt && prettier --write \"src/**/*.astro\""
   },
   "dependencies": {
-    "@astrojs/starlight": "0.42.5",
-    "astro": "7.4.7",
-    "sharp": "0.35.5"
+    "@astrojs/starlight": "0.43.4",
+    "astro": "7.5.3",
+    "sharp": "0.35.6"
   },
   "devDependencies": {
-    "@astrojs/check": "0.9.10",
-    "oxfmt": "0.71.0",
-    "oxlint": "1.86.0",
-    "prettier": "3.9.9",
-    "prettier-plugin-astro": "1.1.0",
+    "@astrojs/check": "0.9.12",
+    "oxfmt": "0.84.0",
+    "oxlint": "1.99.0",
+    "prettier": "3.10.3",
+    "prettier-plugin-astro": "1.1.2",
     "typescript": "6.0.3"
   },
   "engines": {
